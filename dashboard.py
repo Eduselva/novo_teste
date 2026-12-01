@@ -188,7 +188,9 @@ def banner(titulo: str, subtitulo: str) -> None:
 
 
 def plotar_mapa_pontos(df_mapa: pd.DataFrame, size_col: str, color_col: str, hover_name: str,
-                       hover_data: dict, title: str, label_metric: str, zoom: float = 10.5) -> go.Figure:
+                       hover_data: dict, title: str, label_metric: str, zoom: float = 10.1) -> go.Figure:
+    center_lat = float((df_mapa["lat"].min() + df_mapa["lat"].max()) / 2) if not df_mapa.empty else -23.59
+    center_lon = float((df_mapa["lon"].min() + df_mapa["lon"].max()) / 2) if not df_mapa.empty else -46.67
     map_fn = getattr(px, "scatter_map", None) or getattr(px, "scatter_mapbox")
     kwargs = dict(
         data_frame=df_mapa,
@@ -199,17 +201,25 @@ def plotar_mapa_pontos(df_mapa: pd.DataFrame, size_col: str, color_col: str, hov
         hover_name=hover_name,
         hover_data=hover_data,
         color_continuous_scale="YlOrRd",
-        size_max=48,
+        size_max=28,
+        opacity=0.85,
+        center={"lat": center_lat, "lon": center_lon},
         zoom=zoom,
         title=title,
         labels={color_col: label_metric},
     )
     if map_fn.__name__ == "scatter_map":
-        kwargs["map_style"] = "carto-darkmatter"
+        kwargs["map_style"] = "open-street-map"
     else:
-        kwargs["mapbox_style"] = "carto-darkmatter"
+        kwargs["mapbox_style"] = "open-street-map"
     fig = map_fn(**kwargs)
-    fig.update_layout(height=500, margin=dict(r=0, t=42, l=0, b=0), template="plotly_dark", paper_bgcolor="rgba(0,0,0,0)")
+    fig.update_layout(
+        height=480,
+        autosize=True,
+        margin=dict(r=12, t=44, l=12, b=12),
+        template="plotly_dark",
+        paper_bgcolor="rgba(0,0,0,0)",
+    )
     return fig
 
 
@@ -346,19 +356,19 @@ if pagina == "📱 Prevenção: Celulares SP (Real)":
 
         dicas = []
         if pct_furto_local >= 55:
-            dicas.append("👜 **Atenção a furtos rápidos (mãos leves / bicicleta):** evite usar o aparelho destravado na calçada, na saída de estações ou no bolso traseiro.")
+            dicas.append("👜 <strong>Atenção a furtos rápidos (mãos leves / bicicleta):</strong> evite usar o aparelho destravado na calçada, na saída de estações ou no bolso traseiro.")
         else:
-            dicas.append("🚶 **Atenção a abordagem em deslocamento:** prefira trajetos iluminados e movimentados; mantenha o aparelho guardado ao caminhar.")
+            dicas.append("🚶 <strong>Atenção a abordagem em deslocamento:</strong> prefira trajetos iluminados e movimentados; mantenha o aparelho guardado ao caminhar.")
         if prop_term >= 0.06:
-            dicas.append("🚇 **Área com forte fluxo de Metrô/Ônibus:** redobre o cuidado em catracas, escadas rolantes e embarque/desembarque.")
+            dicas.append("🚇 <strong>Área com forte fluxo de Metrô/Ônibus:</strong> redobre o cuidado em catracas, escadas rolantes e embarque/desembarque.")
         if faixa_escolhida in ("Noite", "Madrugada"):
-            dicas.append("🌙 **Janela noturna:** menor luminosidade natural aumenta vulnerabilidade — evite aguardar transporte por aplicativo com a tela exposta na guia.")
-        dicas.append("🔒 **Proteção preventiva:** ative bloqueio por biometria/eSIM, oculte notificações bancárias na tela bloqueada e anote o IMEI (`*#06#`).")
+            dicas.append("🌙 <strong>Janela noturna:</strong> menor luminosidade natural aumenta vulnerabilidade — evite aguardar transporte por aplicativo com a tela exposta na guia.")
+        dicas.append("🔒 <strong>Proteção preventiva:</strong> ative bloqueio por biometria/eSIM, oculte notificações bancárias na tela bloqueada e anote o IMEI (<code>*#06#</code>).")
 
         for d in dicas:
             st.markdown(f'<div class="tip-card">{d}</div>', unsafe_allow_html=True)
 
-    col_a, col_b = st.columns([1.1, 1])
+    col_a, col_b = st.columns(2)
     with col_a:
         st.subheader(f"Perfil Horário Semanal — {dp_escolhida}")
         heat = sub_dp.pivot(index="faixa_horaria", columns="dia_semana", values="total_ocorrencias").reindex(FAIXAS_ORDEM)
@@ -368,29 +378,46 @@ if pagina == "📱 Prevenção: Celulares SP (Real)":
         st.plotly_chart(estilizar_figura(fig, 360), width="stretch")
 
     with col_b:
-        st.subheader("Corredores de Maior Fluxo (25 DPs — Real)")
-        mapa_dp = (
-            perfis_real.groupby("delegacia")
-            .agg(
-                total_ocorrencias=("total_ocorrencias", "sum"),
-                lat=("lat", "first"),
-                lon=("lon", "first"),
-                prop_terminal=("prop_terminal", "mean"),
-            )
-            .reset_index()
+        st.subheader("Top 12 Áreas por Volume (2024–2026)")
+        top_corr = (
+            perfis_real.groupby("delegacia")["total_ocorrencias"]
+            .sum()
+            .nlargest(12)
+            .sort_values(ascending=True)
         )
-        mapa_dp["pct_transporte"] = (mapa_dp["prop_terminal"] * 100).round(1)
-        fig = plotar_mapa_pontos(
-            mapa_dp,
-            size_col="total_ocorrencias",
-            color_col="total_ocorrencias",
-            hover_name="delegacia",
-            hover_data={"total_ocorrencias": ":,.0f", "pct_transporte": ":.1f", "lat": False, "lon": False},
-            title="Volume de Subtrações de Celular por Área (2024–2026)",
-            label_metric="Ocorrências",
-            zoom=10.6,
+        fig = px.bar(
+            top_corr,
+            orientation="h",
+            color=top_corr.values,
+            color_continuous_scale="YlOrRd",
+            labels={"value": "Ocorrências", "index": ""},
         )
-        st.plotly_chart(fig, width="stretch")
+        fig.update_layout(coloraxis_showscale=False)
+        st.plotly_chart(estilizar_figura(fig, 360), width="stretch")
+
+    st.subheader("🗺️ Mapa de Corredores de Maior Fluxo (25 DPs — Real)")
+    mapa_dp = (
+        perfis_real.groupby("delegacia")
+        .agg(
+            total_ocorrencias=("total_ocorrencias", "sum"),
+            lat=("lat", "first"),
+            lon=("lon", "first"),
+            prop_terminal=("prop_terminal", "mean"),
+        )
+        .reset_index()
+    )
+    mapa_dp["pct_transporte"] = (mapa_dp["prop_terminal"] * 100).round(1)
+    fig = plotar_mapa_pontos(
+        mapa_dp,
+        size_col="total_ocorrencias",
+        color_col="total_ocorrencias",
+        hover_name="delegacia",
+        hover_data={"total_ocorrencias": ":,.0f", "pct_transporte": ":.1f", "lat": False, "lon": False},
+        title="Volume de Subtrações de Celular por Área em São Paulo (2024–2026)",
+        label_metric="Ocorrências",
+        zoom=10.1,
+    )
+    st.plotly_chart(fig, width="stretch")
 
 # ══════════════════════════════════════════════════════════════════════════════
 # PÁGINA REAL 2 — BENCHMARK: DADOS REAIS VS. SINTÉTICO
