@@ -1,0 +1,7 @@
+nivel,algoritmo,mae_2026,rmse_2026,wape_2026_%,r2_2026,top5_recall_%
+Nível 1: Baseline (Local + Calendário),HGBR Poisson,2.575,5.779,51.83,0.2359,50.8
+Nível 2: + Lags Temporais & Espaciais,HGBR Poisson,2.487,5.748,50.07,0.2439,52.7
+"Nível 3: + Clima, Luz Solar, SP156 & Feriados",HGBR Poisson,2.445,5.755,49.21,0.2423,53.2
+"Nível 3: + Clima, Luz Solar, SP156 & Feriados",HGBR Quadrático,2.482,5.745,49.97,0.2449,53.0
+"Nível 3: + Clima, Luz Solar, SP156 & Feriados",Ridge Linear,2.659,6.041,53.52,0.165,51.5
+"Nível 3: + Clima, Luz Solar, SP156 & Feriados",Random Forest,2.485,5.76,50.03,0.2408,53.3

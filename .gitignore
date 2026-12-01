@@ -9,6 +9,7 @@ venv/
 Thumbs.db
 
 # Dados reais baixados manualmente (não versionar)
-data/MDIP_*.xlsx
-data/MDIP_*.xls
-data/*_real.*
+data/raw/
+*.xlsx
+*.xls
+data/*_real_raw.*
