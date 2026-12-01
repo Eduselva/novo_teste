@@ -1,0 +1,6 @@
+modelo,mae_teste_2023,rmse_teste_2023,r2_teste_2023,mape_teste_2023,cv_r2_5fold
+Ridge (Log-Target),21.02,30.66,0.9796,6.92,0.9791
+Gradient Boosting,23.0,32.89,0.9765,7.6,0.9761
+Random Forest,24.97,36.27,0.9715,8.07,0.9732
+Ridge (alpha=1.0),31.12,40.46,0.9645,13.78,0.9651
+Regressão Linear,31.21,40.58,0.9643,13.85,0.9652

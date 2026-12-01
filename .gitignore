@@ -3,6 +3,10 @@ __pycache__/
 *.pkl
 *.egg-info/
 .env
+.venv/
+venv/
+.DS_Store
+Thumbs.db
 
 # Dados reais baixados manualmente (não versionar)
 data/MDIP_*.xlsx
