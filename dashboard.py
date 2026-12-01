@@ -1,12 +1,14 @@
 """
-Dashboard Interativo — Inteligência Preditiva & Prevenção (SSP-SP)
-Interface visual-first para prevenção cidadã (dados reais 2024–2026)
-e análise histórica comparativa.
+Dashboard Interativo — SP Seguro · Prevenção & Inteligência (SSP-SP)
+Inclui Planejador Híbrido de Trajeto (modal + mapa estilo Waze + clima/notícias ao vivo
++ escudo gamificado), painel situacional sem viés e benchmark real vs. sintético.
 Executar: streamlit run dashboard.py
 """
 
+from datetime import datetime
 from pathlib import Path
 import sys
+from zoneinfo import ZoneInfo
 import joblib
 import numpy as np
 import pandas as pd
@@ -18,6 +20,8 @@ BASE_DIR = Path(__file__).resolve().parent
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
 
+from live_context import buscar_alertas_urbanos_sp, buscar_clima_ao_vivo  # noqa: E402
+
 DATA_PATH = BASE_DIR / "data" / "crimes_ssp_sp.csv"
 PREV_PATH = BASE_DIR / "outputs" / "previsoes_2024.csv"
 AVAL_PATH = BASE_DIR / "outputs" / "avaliacao_2024_detalhada.csv"
@@ -26,10 +30,11 @@ MODEL_PATH = BASE_DIR / "models" / "modelo_ocorrencias_sp.pkl"
 
 REAL_PAINEL_PATH = BASE_DIR / "data" / "celulares_sp_real_painel.csv"
 REAL_PERFIS_PATH = BASE_DIR / "data" / "celulares_sp_perfis.csv"
+REAL_MODAIS_PATH = BASE_DIR / "data" / "celulares_sp_modais.csv"
+REAL_HOTSPOTS_PATH = BASE_DIR / "data" / "celulares_sp_hotspots_micro.csv"
 REAL_ABLATION_PATH = BASE_DIR / "outputs" / "benchmark_celulares_ablation.csv"
 REAL_AVAL_PATH = BASE_DIR / "outputs" / "celulares_2026_avaliacao.csv"
 REAL_IMP_PATH = BASE_DIR / "outputs" / "celulares_importancia_situacional.csv"
-REAL_MODEL_PATH = BASE_DIR / "models" / "modelo_celulares_sp.pkl"
 
 COORDS = {
     "Centro": (-23.5505, -46.6333),
@@ -62,6 +67,12 @@ DIAS_SEMANA_NOME = {
     0: "Segunda", 1: "Terça", 2: "Quarta", 3: "Quinta", 4: "Sexta", 5: "Sábado", 6: "Domingo",
 }
 FAIXAS_ORDEM = ["Manhã", "Tarde", "Noite", "Madrugada"]
+MODAIS_OPCOES = ["🚶 A pé / Rua", "🚇 Transporte Público", "🚗 Carro / App"]
+MODAIS_MAP = {
+    "🚶 A pé / Rua": "A pé / Rua",
+    "🚇 Transporte Público": "Transporte Público",
+    "🚗 Carro / App": "Carro / App",
+}
 TIPOS_CRIME = ["furtos", "roubos", "lesao_corporal", "estelionato", "trafico_drogas", "homicidios_dolosos"]
 NOMES_CRIME = {
     "total_ocorrencias": "Total",
@@ -74,7 +85,7 @@ NOMES_CRIME = {
 }
 
 st.set_page_config(
-    page_title="SP Seguro · Prevenção & Inteligência",
+    page_title="SP Seguro · Trajeto & Prevenção",
     page_icon="🛡️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -93,11 +104,13 @@ st.markdown(
         box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
     }
     [data-testid="stMetricLabel"] { color: #94A3B8 !important; font-size: 0.80rem !important; letter-spacing: 0.02em; }
-    [data-testid="stMetricValue"] { color: #F8FAFC !important; font-size: 1.50rem !important; font-weight: 700 !important; }
+    [data-testid="stMetricValue"] { color: #F8FAFC !important; font-size: 1.45rem !important; font-weight: 700 !important; }
     .hero-header {
         display: flex;
         align-items: center;
         justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
         background: linear-gradient(115deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.06));
         border: 1px solid rgba(56, 189, 248, 0.24);
         border-radius: 14px;
@@ -129,16 +142,21 @@ st.markdown(
         display: flex;
         align-items: center;
     }
-    .risk-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        padding: 0.35rem 0.9rem;
-        border-radius: 999px;
-        font-weight: 700;
-        font-size: 0.92rem;
-        margin-bottom: 0.4rem;
+    .news-card {
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid rgba(148, 163, 184, 0.16);
+        border-radius: 11px;
+        padding: 0.72rem 0.95rem;
+        margin-bottom: 0.55rem;
     }
+    .news-card-alert {
+        border-left: 4px solid #F59E0B;
+        background: linear-gradient(90deg, rgba(245, 158, 11, 0.10), rgba(15, 23, 42, 0.92));
+    }
+    .news-meta { font-size: 0.74rem; color: #94A3B8; margin-bottom: 0.2rem; }
+    .news-title { font-size: 0.88rem; font-weight: 600; color: #F1F5F9; margin: 0; }
+    .news-title a { color: #F1F5F9; text-decoration: none; }
+    .news-title a:hover { color: #38BDF8; text-decoration: underline; }
     </style>
     """,
     unsafe_allow_html=True,
@@ -175,10 +193,22 @@ def carregar_dados():
 def carregar_dados_reais():
     painel = pd.read_csv(REAL_PAINEL_PATH) if REAL_PAINEL_PATH.exists() else pd.DataFrame()
     perfis = pd.read_csv(REAL_PERFIS_PATH) if REAL_PERFIS_PATH.exists() else pd.DataFrame()
+    modais = pd.read_csv(REAL_MODAIS_PATH) if REAL_MODAIS_PATH.exists() else pd.DataFrame()
+    hotspots = pd.read_csv(REAL_HOTSPOTS_PATH) if REAL_HOTSPOTS_PATH.exists() else pd.DataFrame()
     ablation = pd.read_csv(REAL_ABLATION_PATH) if REAL_ABLATION_PATH.exists() else pd.DataFrame()
     aval_real = pd.read_csv(REAL_AVAL_PATH) if REAL_AVAL_PATH.exists() else pd.DataFrame()
     imp_real = pd.read_csv(REAL_IMP_PATH) if REAL_IMP_PATH.exists() else pd.DataFrame()
-    return painel, perfis, ablation, aval_real, imp_real
+    return painel, perfis, modais, hotspots, ablation, aval_real, imp_real
+
+
+@st.cache_data(ttl=900)
+def obter_clima_cached() -> dict:
+    return buscar_clima_ao_vivo()
+
+
+@st.cache_data(ttl=900)
+def obter_alertas_cached() -> list[dict]:
+    return buscar_alertas_urbanos_sp(limite=10)
 
 
 @st.cache_resource
@@ -220,6 +250,7 @@ def plotar_mapa_pontos(
     label_metric: str,
     zoom: float = 10.1,
     height: int = 470,
+    rota: tuple[tuple[float, float, str], tuple[float, float, str]] | None = None,
 ) -> go.Figure:
     center_lat = float((df_mapa["lat"].min() + df_mapa["lat"].max()) / 2) if not df_mapa.empty else -23.59
     center_lon = float((df_mapa["lon"].min() + df_mapa["lon"].max()) / 2) if not df_mapa.empty else -46.67
@@ -233,36 +264,56 @@ def plotar_mapa_pontos(
         hover_name=hover_name,
         hover_data=hover_data,
         color_continuous_scale="YlOrRd",
-        size_max=28,
-        opacity=0.86,
+        size_max=22,
+        opacity=0.82,
         center={"lat": center_lat, "lon": center_lon},
         zoom=zoom,
         title=title,
         labels={color_col: label_metric},
     )
-    if map_fn.__name__ == "scatter_map":
+    use_map = map_fn.__name__ == "scatter_map"
+    if use_map:
         kwargs["map_style"] = "open-street-map"
     else:
         kwargs["mapbox_style"] = "open-street-map"
     fig = map_fn(**kwargs)
+
+    # Desenha linha de trajeto Origem -> Destino quando fornecida
+    if rota is not None:
+        (lat_o, lon_o, nome_o), (lat_d, lon_d, nome_d) = rota
+        trace_cls = go.Scattermap if hasattr(go, "Scattermap") else go.Scattermapbox
+        fig.add_trace(
+            trace_cls(
+                lat=[lat_o, lat_d],
+                lon=[lon_o, lon_d],
+                mode="lines+markers",
+                line=dict(width=4, color="#38BDF8"),
+                marker=dict(size=14, color=["#10B981", "#EF4444"]),
+                hovertext=[f"🟢 Origem: {nome_o}", f"🔴 Destino: {nome_d}"],
+                hoverinfo="text",
+                showlegend=False,
+            )
+        )
+
     fig.update_layout(
         height=height,
         autosize=True,
-        margin=dict(r=12, t=40, l=12, b=12),
+        margin=dict(r=12, t=24, l=12, b=12),
         template="plotly_dark",
         paper_bgcolor="rgba(0,0,0,0)",
+        showlegend=False,
     )
     return fig
 
 
-def gauge_risco(indice_relativo: float, nivel: str, cor: str) -> go.Figure:
-    score = min(100.0, max(5.0, indice_relativo * 45.0))
+def gauge_risco(indice_relativo: float, nivel: str, cor: str, titulo: str = "Risco do Trajeto") -> go.Figure:
+    score = min(100.0, max(5.0, indice_relativo * 44.0))
     fig = go.Figure(
         go.Indicator(
             mode="gauge+number",
             value=round(score),
             number={"suffix": "/100", "font": {"size": 30, "color": "#F8FAFC"}},
-            title={"text": f"Índice Situacional · {nivel}", "font": {"size": 13, "color": "#CBD5E1"}},
+            title={"text": f"{titulo} · {nivel}", "font": {"size": 13, "color": "#CBD5E1"}},
             gauge={
                 "axis": {"range": [0, 100], "tickwidth": 1, "tickcolor": "#64748B"},
                 "bar": {"color": cor, "thickness": 0.30},
@@ -287,8 +338,22 @@ def gauge_risco(indice_relativo: float, nivel: str, cor: str) -> go.Figure:
     return fig
 
 
+def faixa_atual_sp() -> tuple[int, str, str]:
+    agora = datetime.now(ZoneInfo("America/Sao_Paulo"))
+    h = agora.hour
+    if 6 <= h < 12:
+        faixa = "Manhã"
+    elif 12 <= h < 18:
+        faixa = "Tarde"
+    elif 18 <= h <= 23:
+        faixa = "Noite"
+    else:
+        faixa = "Madrugada"
+    return agora.weekday(), faixa, agora.strftime("%H:%M")
+
+
 hist, prev, aval, comp = carregar_dados()
-painel_real, perfis_real, ablation_real, aval_real, imp_real = carregar_dados_reais()
+painel_real, perfis_real, modais_real, hotspots_real, ablation_real, aval_real, imp_real = carregar_dados_reais()
 modelo_pipe = carregar_modelo()
 
 DELEGACIAS = sorted(hist["delegacia"].unique())
@@ -303,7 +368,7 @@ with st.sidebar:
                       display:flex;align-items:center;justify-content:center;font-size:19px;">🛡️</div>
           <div>
             <div style="font-weight:700;font-size:1.05rem;color:#F8FAFC;">SP Seguro</div>
-            <div style="font-size:0.75rem;color:#94A3B8;">Prevenção &amp; Dados SSP-SP</div>
+            <div style="font-size:0.75rem;color:#94A3B8;">Trajeto · Tempo Real · SSP-SP</div>
           </div>
         </div>
         """,
@@ -314,7 +379,8 @@ with st.sidebar:
     opcoes_paginas = []
     if not painel_real.empty:
         opcoes_paginas.extend([
-            "📱 Prevenção: Celulares SP",
+            "🧭 Trajeto & Tempo Real",
+            "📱 Mapa & Perfil Celulares SP",
             "🔬 Benchmark Real vs. Sintético",
         ])
     opcoes_paginas.extend([
@@ -328,7 +394,6 @@ with st.sidebar:
 
     pagina = st.radio("Navegação", opcoes_paginas)
 
-    # Só exibe filtros da série sintética quando o usuário está nessas páginas
     if pagina in {
         "📊 Visão Geral (Sintético)",
         "📈 Análise Histórica",
@@ -351,12 +416,228 @@ prev_f = prev[prev["delegacia"].isin(del_sel)]
 aval_f = aval[aval["delegacia"].isin(del_sel)]
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA REAL 1 — PREVENÇÃO AO CIDADÃO (VISUAL-FIRST)
+# PÁGINA HÍBRIDA PRINCIPAL — TRAJETO & TEMPO REAL (WAZE + BRIEFING + JOGO)
 # ══════════════════════════════════════════════════════════════════════════════
-if pagina == "📱 Prevenção: Celulares SP":
+if pagina == "🧭 Trajeto & Tempo Real":
+    clima_vivo = obter_clima_cached()
+    alertas_vivos = obter_alertas_cached()
+    dia_hoje, faixa_hoje, hora_str = faixa_atual_sp()
+
     header_visual(
-        "Prevenção a Subtração de Celulares — São Paulo",
-        "Painel situacional baseado em ocorrências reais (SSP-SP 2024–Out/2026), clima, luz solar e transporte",
+        "Planejador Preventivo de Trajeto — São Paulo",
+        "Antes de sair: combine risco por meio de transporte (SSP-SP), micro-corredores ~500m, clima ao vivo e trânsito/eventos",
+        badge=f"🕒 Agora em SP: {hora_str} · {faixa_hoje}",
+    )
+
+    # Faixa superior ao vivo
+    k1, k2, k3, k4 = st.columns(4)
+    k1.metric(
+        "Clima Agora (SP)",
+        f"{clima_vivo['temp_c']:.1f}°C · {clima_vivo['descricao'].split(' ', 1)[0]}",
+        f"Chuva 3h: {clima_vivo['prob_chuva_3h']}%",
+    )
+    k2.metric("Condição na Rua", "Chuva / Piso Molhado" if clima_vivo["chovendo_agora"] else "Tempo Seco",
+              f"Vento {clima_vivo['vento_kmh']:.0f} km/h")
+    k3.metric("Alertas Urbanos (48h)", f"{len(alertas_vivos)} ativos", "Trânsito · Metrô · Chuva")
+    escudo_placeholder = k4.empty()
+
+    st.write("")
+
+    dps_reais = sorted(perfis_real["delegacia"].unique())
+    idx_orig = dps_reais.index("14º D.P. PINHEIROS") if "14º D.P. PINHEIROS" in dps_reais else 0
+    idx_dest = dps_reais.index("01º D.P. SE") if "01º D.P. SE" in dps_reais else min(1, len(dps_reais) - 1)
+
+    col_cfg, col_gauge, col_modal = st.columns([1.05, 1.0, 1.15])
+
+    with col_cfg:
+        st.subheader("📍 Configurar Deslocamento")
+        dp_origem = st.selectbox("Origem", dps_reais, index=idx_orig)
+        dp_destino = st.selectbox("Destino", dps_reais, index=idx_dest)
+        modal_ui = st.segmented_control("Como você vai?", MODAIS_OPCOES, default="🚇 Transporte Público") or "🚇 Transporte Público"
+        modal_nome = MODAIS_MAP[modal_ui]
+
+        c_d, c_h = st.columns(2)
+        with c_d:
+            dia_sel = st.selectbox("Dia", list(DIAS_SEMANA_NOME.keys()), index=dia_hoje, format_func=lambda d: DIAS_SEMANA_NOME[d])
+        with c_h:
+            faixa_sel = st.selectbox("Horário", FAIXAS_ORDEM, index=FAIXAS_ORDEM.index(faixa_hoje))
+
+    # Cálculo combinado Origem + Destino + Modal + Clima Vivo + Alertas RSS
+    def score_area(dp_nome: str) -> tuple[float, float, float]:
+        sub = perfis_real[(perfis_real["delegacia"] == dp_nome) & (perfis_real["dia_semana"] == dia_sel) & (perfis_real["faixa_horaria"] == faixa_sel)]
+        media_base = perfis_real["total_ocorrencias"].mean()
+        val = float(sub["total_ocorrencias"].iloc[0]) if not sub.empty else media_base
+        if not modais_real.empty:
+            m_sub = modais_real[(modais_real["delegacia"] == dp_nome) & (modais_real["faixa_horaria"] == faixa_sel)]
+            tot_m = max(float(m_sub["ocorrencias"].sum()), 1.0)
+            sel_m = float(m_sub[m_sub["modal"] == modal_nome]["ocorrencias"].sum())
+            f_row = m_sub[m_sub["modal"] == modal_nome]
+            f_pct = float(f_row["furtos"].sum()) / max(sel_m, 1.0) * 100.0
+            # Ajuste moderado para refletir exposição específica do modal
+            share_m = sel_m / tot_m
+            fator_modal = 0.78 + min(0.55, share_m * 0.75)
+        else:
+            fator_modal = 1.0
+            f_pct = 65.0
+        return (val / max(media_base, 1.0)), fator_modal, f_pct
+
+    r_orig, fm_orig, fpct_orig = score_area(dp_origem)
+    r_dest, fm_dest, fpct_dest = score_area(dp_destino)
+
+    alertas_na_rota = [
+        a for a in alertas_vivos
+        if (dp_origem in a["regioes"]) or (dp_destino in a["regioes"])
+        or (modal_nome == "Transporte Público" and "Metrô" in a["categoria"])
+        or (clima_vivo["alerta_chuva"] and "Alagamento" in a["categoria"])
+    ]
+    boost_noticias = min(0.25, sum(a["impacto_risco"] for a in alertas_na_rota[:2]))
+    fator_clima = 0.94 if clima_vivo["chovendo_agora"] else 1.03
+    indice_trajeto = ((0.35 * r_orig * fm_orig) + (0.65 * r_dest * fm_dest)) * fator_clima * (1.0 + boost_noticias)
+
+    if indice_trajeto >= 1.55:
+        nivel, cor_nivel = "CRÍTICO", "#EF4444"
+    elif indice_trajeto >= 1.12:
+        nivel, cor_nivel = "ALTO", "#F97316"
+    elif indice_trajeto >= 0.75:
+        nivel, cor_nivel = "MODERADO", "#F59E0B"
+    else:
+        nivel, cor_nivel = "BAIXO", "#10B981"
+
+    with col_gauge:
+        st.plotly_chart(gauge_risco(indice_trajeto, nivel, cor_nivel, titulo="Risco do Trajeto"), width="stretch")
+        g1, g2 = st.columns(2)
+        g1.metric("Alertas na Rota", f"{len(alertas_na_rota)}", "ao vivo" if alertas_na_rota else "rota livre")
+        g2.metric("Predomínio (Destino)", "Furto" if fpct_dest >= 55 else "Roubo", f"{fpct_dest:.0f}% furto")
+
+    # Comparativo visual entre os 3 meios de transporte para o destino & horário
+    with col_modal:
+        st.subheader(f"Qual modal sofre mais em {dp_destino.split('D.P. ')[-1]} ({faixa_sel})?")
+        if not modais_real.empty:
+            m_dest = modais_real[(modais_real["delegacia"] == dp_destino) & (modais_real["faixa_horaria"] == faixa_sel)]
+            m_dest = m_dest[m_dest["modal"].isin(["A pé / Rua", "Transporte Público", "Carro / App"])].copy()
+            m_dest["pct"] = (m_dest["ocorrencias"] / max(m_dest["ocorrencias"].sum(), 1) * 100).round(1)
+            fig_m = px.bar(
+                m_dest.sort_values("ocorrencias", ascending=True),
+                x="pct",
+                y="modal",
+                orientation="h",
+                text=m_dest.sort_values("ocorrencias", ascending=True)["pct"].map(lambda v: f"{v:.1f}%"),
+                color="modal",
+                color_discrete_map={
+                    "A pé / Rua": "#EF4444",
+                    "Transporte Público": "#F59E0B",
+                    "Carro / App": "#38BDF8",
+                },
+                labels={"pct": "% das ocorrências no horário", "modal": ""},
+            )
+            fig_m.update_layout(showlegend=False, xaxis_range=[0, 108])
+            fig_m.update_traces(textposition="outside")
+            st.plotly_chart(estilizar_figura(fig_m, 235), width="stretch")
+
+        if alertas_na_rota:
+            st.warning(f"⚠️ **{len(alertas_na_rota)} notícia(s) recente(s)** ligada(s) à sua rota ou modal — veja no feed abaixo.")
+        else:
+            st.success("✅ Sem ocorrências de trânsito/CPTM específicas detectadas no feed para sua rota.")
+
+    # Checklist gamificado: Escudo Antes de Sair
+    st.subheader("🎮 Escudo Antes de Sair (Prepare-se em 15s)")
+    if modal_nome == "Transporte Público":
+        itens_jogo = [
+            "🎒 Mochila à frente do corpo ao entrar/sair da estação",
+            "🔇 Celular guardado no embarque, catraca e portas",
+            "🔒 Bloqueio por biometria + notificações ocultas na tela",
+            "📍 Compartilhei trajeto / conferi saída antes de andar",
+        ]
+    elif modal_nome == "Carro / App":
+        itens_jogo = [
+            "🪟 Vidros fechados e aparelho abaixo da linha da janela",
+            "🧲 Suporte discreto (evitar celular solto no painel no farol)",
+            "🌙 Embarque/desembarque de app dentro de ponto iluminado",
+            "🔒 Bloqueio rápido + eSIM / modo roubo ativado",
+        ]
+    else:
+        itens_jogo = [
+            "📱 Tela guardada ao caminhar na calçada (use fone se precisar)",
+            "💡 Trajeto priorizando vias iluminadas e com movimento",
+            "👜 Bolso frontal com zíper (nunca bolso traseiro)",
+            "🔒 Biometria + ocultação de apps bancários na tela",
+        ]
+
+    chk_row1 = st.columns(2)
+    chk_row2 = st.columns(2)
+    chk_cols = [chk_row1[0], chk_row1[1], chk_row2[0], chk_row2[1]]
+    xp = 0
+    for idx_c, (col_j, label_j) in enumerate(zip(chk_cols, itens_jogo)):
+        if col_j.checkbox(label_j, key=f"escudo_{modal_nome}_{idx_c}"):
+            xp += 25
+
+    nivel_escudo = "Blindado 🛡️" if xp == 100 else "Preparado ✅" if xp >= 75 else "Atento 👀" if xp >= 25 else "Exposto ⚠️"
+    escudo_placeholder.metric("Escudo do Trajeto", f"{xp}/100 XP", nivel_escudo)
+    st.progress(xp / 100.0)
+
+    # Mapa estilo Waze + Feed ao Vivo lado a lado
+    col_map, col_feed = st.columns([1.45, 1.0])
+
+    with col_map:
+        st.subheader("🗺️ Mapa Estilo Waze · Micro-Corredores (~500m) & Rota")
+        filtro_turno_mapa = st.segmented_control(
+            "Filtrar micro-áreas por pico",
+            ["Todos", "Manhã", "Tarde", "Noite", "Madrugada"],
+            default="Todos",
+        ) or "Todos"
+
+        hs_plot = hotspots_real.copy() if not hotspots_real.empty else perfis_real.groupby("delegacia", as_index=False).agg({"lat": "first", "lon": "first", "total_ocorrencias": "sum"})
+        if filtro_turno_mapa != "Todos" and "faixa_pico" in hs_plot.columns:
+            hs_plot = hs_plot[hs_plot["faixa_pico"] == filtro_turno_mapa]
+            if hs_plot.empty:
+                hs_plot = hotspots_real.copy()
+
+        cent_o = perfis_real[perfis_real["delegacia"] == dp_origem][["lat", "lon"]].iloc[0]
+        cent_d = perfis_real[perfis_real["delegacia"] == dp_destino][["lat", "lon"]].iloc[0]
+        hover_cols = {"total_ocorrencias": ":,.0f", "lat": False, "lon": False}
+        if "faixa_pico" in hs_plot.columns:
+            hover_cols["faixa_pico"] = True
+            hover_cols["modal_pico"] = True
+
+        fig_waze = plotar_mapa_pontos(
+            hs_plot,
+            size_col="total_ocorrencias",
+            color_col="total_ocorrencias",
+            hover_name="delegacia",
+            hover_data=hover_cols,
+            title="",
+            label_metric="Ocorrências",
+            zoom=10.8,
+            height=470,
+            rota=((float(cent_o["lat"]), float(cent_o["lon"]), dp_origem.split("D.P. ")[-1]),
+                  (float(cent_d["lat"]), float(cent_d["lon"]), dp_destino.split("D.P. ")[-1])),
+        )
+        st.plotly_chart(fig_waze, width="stretch")
+
+    with col_feed:
+        st.subheader("📰 Tempo Real SP · Trânsito, Chuva & Eventos")
+        if not alertas_vivos:
+            st.caption("Feed RSS indisponível offline no momento.")
+        else:
+            for al in alertas_vivos[:6]:
+                afeta_rota = al in alertas_na_rota
+                cls_extra = " news-card-alert" if afeta_rota else ""
+                tag_rota = " · <strong>⚠️ Afeta sua rota/modal</strong>" if afeta_rota else ""
+                st.markdown(
+                    f'<div class="news-card{cls_extra}">'
+                    f'<div class="news-meta">{al["categoria"]} · {al["fonte"]} · {al["publicado"]}{tag_rota}</div>'
+                    f'<p class="news-title"><a href="{al["link"]}" target="_blank">{al["titulo"]}</a></p>'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+
+# ══════════════════════════════════════════════════════════════════════════════
+# PÁGINA REAL 2 — MAPA & PERFIL CELULARES SP
+# ══════════════════════════════════════════════════════════════════════════════
+elif pagina == "📱 Mapa & Perfil Celulares SP":
+    header_visual(
+        "Perfil Situacional — Subtração de Celulares (SP)",
+        "Concentração em corredores de circulação e transporte (SSP-SP 2024–Out/2026)",
         badge="⚖️ Sem viés socioeconômico",
     )
 
@@ -364,7 +645,7 @@ if pagina == "📱 Prevenção: Celulares SP":
     tot_furtos = int(painel_real["furtos"].sum())
     pct_furto = tot_furtos / max(tot_bos, 1) * 100
     dp_top = painel_real.groupby("delegacia")["ocorrencias"].sum().idxmax()
-    faixa_top = perfis_real.groupby("faixa_horaria")["total_ocorrencias"].sum().idxmax() if not perfis_real.empty else "Noite"
+    faixa_top = perfis_real.groupby("faixa_horaria")["total_ocorrencias"].sum().idxmax()
 
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("BOs Reais (25 áreas)", f"{tot_bos:,}")
@@ -372,113 +653,13 @@ if pagina == "📱 Prevenção: Celulares SP":
     c3.metric("Corredor + movimentado", dp_top.replace("º D.P. ", "º "))
     c4.metric("Janela + crítica", faixa_top)
 
-    st.write("")
-
-    # Painel visual do consultor (controles compactos à esquerda + gauge & gráficos à direita)
     dps_reais = sorted(perfis_real["delegacia"].unique())
-    col_ctrl, col_gauge, col_split = st.columns([1.0, 1.05, 1.15])
+    dp_sel = st.selectbox("Inspecionar área", dps_reais)
+    sub_dp = perfis_real[perfis_real["delegacia"] == dp_sel]
 
-    with col_ctrl:
-        st.subheader("🧭 Simule seu trajeto")
-        dp_escolhida = st.selectbox("Área / Delegacia", dps_reais)
-        dia_escolhido = st.selectbox(
-            "Dia da semana",
-            options=list(DIAS_SEMANA_NOME.keys()),
-            index=5,
-            format_func=lambda d: DIAS_SEMANA_NOME[d],
-        )
-        faixa_escolhida = st.segmented_control(
-            "Horário",
-            FAIXAS_ORDEM,
-            default="Noite",
-        ) or "Noite"
-        clima_escolhido = st.segmented_control(
-            "Clima",
-            ["☀️ Seco", "🌧️ Chuva"],
-            default="☀️ Seco",
-        ) or "☀️ Seco"
-        feriado_flag = st.toggle("Feriado / Início de mês", value=False)
-
-    sub_dp = perfis_real[perfis_real["delegacia"] == dp_escolhida]
-    celula = sub_dp[(sub_dp["dia_semana"] == dia_escolhido) & (sub_dp["faixa_horaria"] == faixa_escolhida)]
-
-    media_global_celula = perfis_real["total_ocorrencias"].mean()
-    val_celula = float(celula["total_ocorrencias"].iloc[0]) if not celula.empty else media_global_celula
-    prop_term = float(celula["prop_terminal"].iloc[0]) if not celula.empty else float(sub_dp["prop_terminal"].mean())
-    prop_via = float(celula["prop_via_publica"].iloc[0]) if not celula.empty else float(sub_dp["prop_via_publica"].mean())
-    f_dp = int(celula["furtos"].iloc[0]) if not celula.empty else int(sub_dp["furtos"].sum())
-    r_dp = int(celula["roubos"].iloc[0]) if not celula.empty else int(sub_dp["roubos"].sum())
-    pct_furto_local = f_dp / max(f_dp + r_dp, 1) * 100
-
-    fator_clima = 0.93 if "Chuva" in clima_escolhido else 1.04
-    fator_evento = 1.07 if feriado_flag else 1.0
-    indice_relativo = (val_celula / max(media_global_celula, 1.0)) * fator_clima * fator_evento
-
-    if indice_relativo >= 1.6:
-        nivel, cor_nivel = "CRÍTICO", "#EF4444"
-    elif indice_relativo >= 1.15:
-        nivel, cor_nivel = "ALTO", "#F97316"
-    elif indice_relativo >= 0.75:
-        nivel, cor_nivel = "MODERADO", "#F59E0B"
-    else:
-        nivel, cor_nivel = "BAIXO", "#10B981"
-
-    with col_gauge:
-        st.plotly_chart(gauge_risco(indice_relativo, nivel, cor_nivel), width="stretch")
-        g1, g2 = st.columns(2)
-        g1.metric("Vs. Média da Cidade", f"{indice_relativo:.2f}x")
-        g2.metric("Em Terminais/Ônibus", f"{prop_term * 100:.1f}%")
-
-    with col_split:
-        st.subheader("Perfil da Área no Horário")
-        fig_donut = px.pie(
-            names=["Furto (descuidado)", "Roubo (abordagem)"],
-            values=[max(f_dp, 1), max(r_dp, 1)],
-            hole=0.62,
-            color_discrete_sequence=["#38BDF8", "#F97316"],
-        )
-        fig_donut.update_traces(textinfo="percent", textfont_size=13)
-        fig_donut.update_layout(
-            legend=dict(orientation="h", y=-0.15, x=0.5, xanchor="center"),
-        )
-        st.plotly_chart(estilizar_figura(fig_donut, 220), width="stretch")
-
-        outros_loc = max(0.0, 1.0 - prop_via - prop_term)
-        fig_loc = go.Figure()
-        for nome_l, val_l, cor_l in [
-            ("Via Pública", prop_via * 100, "#3B82F6"),
-            ("Metrô/Ônibus", prop_term * 100, "#F59E0B"),
-            ("Comércio/Outros", outros_loc * 100, "#64748B"),
-        ]:
-            fig_loc.add_trace(go.Bar(
-                y=["Local"], x=[val_l], name=nome_l, orientation="h",
-                marker_color=cor_l, text=f"{val_l:.0f}%" if val_l >= 8 else "", textposition="inside",
-            ))
-        fig_loc.update_layout(
-            barmode="stack", showlegend=True,
-            legend=dict(orientation="h", y=-0.55, x=0.5, xanchor="center"),
-            xaxis=dict(visible=False, range=[0, 100]), yaxis=dict(visible=False),
-        )
-        st.plotly_chart(estilizar_figura(fig_loc, 105), width="stretch")
-
-    # Dicas visuais curtas em 4 chips horizontais
-    chips = [
-        "👜 <strong>Bolsos & Zíper:</strong> evite tela exposta na calçada" if pct_furto_local >= 55
-        else "🚶 <strong>Deslocamento:</strong> prefira vias iluminadas e com movimento",
-        "🚇 <strong>Embarque:</strong> atenção em catracas e portas" if prop_term >= 0.06
-        else "🛍️ <strong>Comércio:</strong> atenção ao pagar ou guardar o celular",
-        "🌙 <strong>Noturno:</strong> aguarde carros de app em local coberto" if faixa_escolhida in ("Noite", "Madrugada")
-        else "☀️ <strong>Fluxo diurno:</strong> cuidado em semáforos e faixas",
-        "🔒 <strong>Prevenção:</strong> eSIM, biometria e IMEI (<code>*#06#</code>) anotado",
-    ]
-    chip_cols = st.columns(4)
-    for col_c, texto_c in zip(chip_cols, chips):
-        col_c.markdown(f'<div class="tip-chip"><span>{texto_c}</span></div>', unsafe_allow_html=True)
-
-    st.write("")
     col_a, col_b = st.columns(2)
     with col_a:
-        st.subheader(f"Ritmo Semanal por Horário — {dp_escolhida}")
+        st.subheader(f"Ritmo Semanal por Horário — {dp_sel}")
         curvas = sub_dp.copy()
         curvas["dia_nome"] = curvas["dia_semana"].map(lambda d: DIAS_SEMANA_NOME[d][:3])
         fig = px.line(
@@ -487,12 +668,7 @@ if pagina == "📱 Prevenção: Celulares SP":
             y="total_ocorrencias",
             color="faixa_horaria",
             category_orders={"faixa_horaria": FAIXAS_ORDEM},
-            color_discrete_map={
-                "Manhã": "#38BDF8",
-                "Tarde": "#F59E0B",
-                "Noite": "#EF4444",
-                "Madrugada": "#A855F7",
-            },
+            color_discrete_map={"Manhã": "#38BDF8", "Tarde": "#F59E0B", "Noite": "#EF4444", "Madrugada": "#A855F7"},
             markers=True,
             labels={"dia_nome": "", "total_ocorrencias": "Ocorrências", "faixa_horaria": "Faixa"},
         )
@@ -501,55 +677,28 @@ if pagina == "📱 Prevenção: Celulares SP":
 
     with col_b:
         st.subheader("Top 12 Corredores por Volume")
-        top_corr = (
-            perfis_real.groupby("delegacia")["total_ocorrencias"]
-            .sum()
-            .nlargest(12)
-            .sort_values(ascending=True)
-        )
-        fig = px.bar(
-            top_corr,
-            orientation="h",
-            color=top_corr.values,
-            color_continuous_scale="YlOrRd",
-            labels={"value": "Ocorrências (2024–2026)", "index": ""},
-        )
+        top_corr = perfis_real.groupby("delegacia")["total_ocorrencias"].sum().nlargest(12).sort_values(ascending=True)
+        fig = px.bar(top_corr, orientation="h", color=top_corr.values, color_continuous_scale="YlOrRd",
+                     labels={"value": "Ocorrências (2024–2026)", "index": ""})
         fig.update_layout(coloraxis_showscale=False, yaxis_title="")
         st.plotly_chart(estilizar_figura(fig, 350), width="stretch")
 
     st.subheader("🗺️ Mapa de Corredores de Maior Fluxo (25 DPs)")
     mapa_dp = (
         perfis_real.groupby("delegacia")
-        .agg(
-            total_ocorrencias=("total_ocorrencias", "sum"),
-            lat=("lat", "first"),
-            lon=("lon", "first"),
-            prop_terminal=("prop_terminal", "mean"),
-        )
+        .agg(total_ocorrencias=("total_ocorrencias", "sum"), lat=("lat", "first"), lon=("lon", "first"), prop_terminal=("prop_terminal", "mean"))
         .reset_index()
     )
     mapa_dp["pct_transporte"] = (mapa_dp["prop_terminal"] * 100).round(1)
     fig_mapa = plotar_mapa_pontos(
-        mapa_dp,
-        size_col="total_ocorrencias",
-        color_col="total_ocorrencias",
-        hover_name="delegacia",
+        mapa_dp, size_col="total_ocorrencias", color_col="total_ocorrencias", hover_name="delegacia",
         hover_data={"total_ocorrencias": ":,.0f", "pct_transporte": ":.1f", "lat": False, "lon": False},
-        title="",
-        label_metric="Ocorrências",
-        zoom=10.1,
-        height=470,
+        title="", label_metric="Ocorrências", zoom=10.1, height=470,
     )
     st.plotly_chart(fig_mapa, width="stretch")
 
-    with st.expander("ℹ️ Sobre os dados e compromisso anti-viés"):
-        st.markdown(
-            "- **Fonte:** Boletins de Ocorrência de Furto e Roubo de Celular (Portal da Transparência SSP-SP, Jan/2024–Out/2026).\n"
-            "- **Anti-viés:** Zero variáveis de renda, IDH ou vulnerabilidade social; foco exclusivo em exposição situacional."
-        )
-
 # ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA REAL 2 — BENCHMARK: DADOS REAIS VS. SINTÉTICO
+# PÁGINA REAL 3 — BENCHMARK: DADOS REAIS VS. SINTÉTICO
 # ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "🔬 Benchmark Real vs. Sintético":
     header_visual(
@@ -576,12 +725,9 @@ elif pagina == "🔬 Benchmark Real vs. Sintético":
             ab_poisson = ablation_real[ablation_real["algoritmo"] == "HGBR Poisson"].copy()
             ab_poisson["etapa"] = ["1. Baseline", "2. + Lags & Vizinhos", "3. + Clima, Luz & SP156"]
             fig = px.bar(
-                ab_poisson,
-                x="etapa",
-                y="wape_2026_%",
+                ab_poisson, x="etapa", y="wape_2026_%",
                 text=ab_poisson["wape_2026_%"].map(lambda v: f"{v:.2f}%"),
-                color="etapa",
-                color_discrete_sequence=["#64748B", "#3B82F6", "#10B981"],
+                color="etapa", color_discrete_sequence=["#64748B", "#3B82F6", "#10B981"],
                 labels={"etapa": "", "wape_2026_%": "WAPE (%) — menor é melhor"},
             )
             fig.update_layout(showlegend=False, yaxis_range=[44, 54])
@@ -592,13 +738,9 @@ elif pagina == "🔬 Benchmark Real vs. Sintético":
             st.subheader("Comparativo de Algoritmos (Nível 3)")
             n3 = ablation_real[ablation_real["nivel"].str.startswith("Nível 3")].sort_values("wape_2026_%")
             fig = px.bar(
-                n3,
-                x="wape_2026_%",
-                y="algoritmo",
-                orientation="h",
+                n3, x="wape_2026_%", y="algoritmo", orientation="h",
                 text=n3["wape_2026_%"].map(lambda v: f"{v:.2f}%"),
-                color="wape_2026_%",
-                color_continuous_scale="Teal_r",
+                color="wape_2026_%", color_continuous_scale="Teal_r",
                 labels={"wape_2026_%": "WAPE 2026 (%)", "algoritmo": ""},
             )
             fig.update_layout(coloraxis_showscale=False, xaxis_range=[45, 56])
@@ -610,16 +752,10 @@ elif pagina == "🔬 Benchmark Real vs. Sintético":
         if not imp_real.empty:
             st.subheader("Principais Sinais Situacionais (2026)")
             top12 = imp_real.head(12).sort_values("importancia_mae", ascending=True)
-            fig = px.bar(
-                top12,
-                x="importancia_mae",
-                y="feature",
-                orientation="h",
-                color="importancia_mae",
-                color_continuous_scale="Blues",
-                labels={"importancia_mae": "Ganho no MAE", "feature": ""},
-            )
-            fig.update_layout(coloraxis_showscale=False, yaxis_title="")
+            fig = px.bar(top12, x="importancia_mae", y="feature", orientation="h",
+                         color="importancia_mae", color_continuous_scale="Blues",
+                         labels={"importancia_mae": "Ganho no MAE", "feature": ""})
+            fig.update_layout(coloraxis_showscale=False)
             st.plotly_chart(estilizar_figura(fig, 370), width="stretch")
 
     with col_ts:
@@ -632,18 +768,15 @@ elif pagina == "🔬 Benchmark Real vs. Sintético":
             fig = go.Figure()
             fig.add_trace(go.Scatter(x=diario.index, y=diario["Real"], name="Real SSP-SP", line=dict(color="#EF4444", width=2.5)))
             fig.add_trace(go.Scatter(x=diario.index, y=diario["Previsto"], name="Previsto", line=dict(color="#38BDF8", width=2.5, dash="dash")))
-            fig.update_layout(
-                yaxis_title="Ocorrências / dia",
-                hovermode="x unified",
-                legend=dict(orientation="h", y=1.12, x=0.5, xanchor="center"),
-            )
+            fig.update_layout(yaxis_title="Ocorrências / dia", hovermode="x unified",
+                              legend=dict(orientation="h", y=1.12, x=0.5, xanchor="center"))
             st.plotly_chart(estilizar_figura(fig, 315), width="stretch")
 
     with st.expander("📋 Tabela completa de métricas do benchmark"):
         st.dataframe(ablation_real, width="stretch", hide_index=True)
 
 # ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA SINTÉTICO 1 — VISÃO GERAL
+# PÁGINAS DA SÉRIE SINTÉTICA HISTÓRICA (2018–2024)
 # ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "📊 Visão Geral (Sintético)":
     header_visual("Visão Geral — Série Sintética (2018–2023)", "Baseline mensal por delegacia na Grande SP", badge="Série Educacional")
@@ -684,9 +817,6 @@ elif pagina == "📊 Visão Geral (Sintético)":
                   labels={"total_ocorrencias": "Ocorrências", "ano": "Ano", "delegacia": "Delegacia"})
     st.plotly_chart(estilizar_figura(fig, 330), width="stretch")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA SINTÉTICO 2 — MAPA
-# ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "🗺️ Mapa (Sintético)":
     header_visual("Mapa Geoespacial — Grande SP", "Distribuição anual por delegacia (série sintética)")
 
@@ -723,9 +853,6 @@ elif pagina == "🗺️ Mapa (Sintético)":
     )
     st.plotly_chart(fig, width="stretch")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA SINTÉTICO 3 — ANÁLISE HISTÓRICA
-# ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "📈 Análise Histórica":
     header_visual("Análise Histórica & Sazonalidade", "Padrões mensais e correlações (2018–2023)")
 
@@ -737,7 +864,7 @@ elif pagina == "📈 Análise Histórica":
         fig = px.bar(saz, x="mes_nome", y="total_ocorrencias",
                      labels={"mes_nome": "", "total_ocorrencias": "Média"},
                      color="total_ocorrencias", color_continuous_scale="Blues")
-        fig.update_layout(coloraxis_showscale=False, yaxis_title="")
+        fig.update_layout(coloraxis_showscale=False)
         st.plotly_chart(estilizar_figura(fig, 330), width="stretch")
 
     with col2:
@@ -758,9 +885,6 @@ elif pagina == "📈 Análise Histórica":
                   color_discrete_sequence=["#38BDF8"])
     st.plotly_chart(estilizar_figura(fig, 290), width="stretch")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA SINTÉTICO 4 — DESEMPENHO (2024)
-# ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "🤖 Desempenho (2024)":
     header_visual("Desempenho do Modelo Baseline (2024)", "Validação temporal 2023 e calibração Agência SP 2024")
 
@@ -772,7 +896,7 @@ elif pagina == "🤖 Desempenho (2024)":
             fig = px.bar(comp.sort_values("mape_teste_2023"), x="mape_teste_2023", y="modelo", orientation="h",
                          color="mape_teste_2023", color_continuous_scale="Teal_r",
                          labels={"mape_teste_2023": "MAPE Teste 2023 (%)", "modelo": ""})
-            fig.update_layout(coloraxis_showscale=False, yaxis_title="")
+            fig.update_layout(coloraxis_showscale=False)
             st.plotly_chart(estilizar_figura(fig, 210), width="stretch")
 
     if aval_f.empty:
@@ -798,9 +922,6 @@ elif pagina == "🤖 Desempenho (2024)":
     fig.update_layout(hovermode="x unified", legend=dict(orientation="h", y=1.12, x=0.5, xanchor="center"))
     st.plotly_chart(estilizar_figura(fig, 330), width="stretch")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA SINTÉTICO 5 — PREVISÕES 2024
-# ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "🔮 Previsões 2024":
     header_visual("Projeções de Ocorrências — 2024", "Distribuição mensal prevista pelo modelo Ridge Log-Target")
 
@@ -818,7 +939,7 @@ elif pagina == "🔮 Previsões 2024":
         tot_del = prev_f.groupby("delegacia")["previsao_ocorrencias"].sum().sort_values(ascending=True)
         fig = px.bar(tot_del, orientation="h", color=tot_del.values, color_continuous_scale="Oranges",
                      labels={"value": "Previsto", "index": ""})
-        fig.update_layout(coloraxis_showscale=False, yaxis_title="")
+        fig.update_layout(coloraxis_showscale=False)
         st.plotly_chart(estilizar_figura(fig, 360), width="stretch")
 
     with col2:
@@ -826,12 +947,9 @@ elif pagina == "🔮 Previsões 2024":
         mensal["mes_nome"] = mensal["mes"].map(MESES_NOME)
         fig = px.bar(mensal, x="mes_nome", y="previsao_ocorrencias", color="previsao_ocorrencias",
                      color_continuous_scale="Oranges", labels={"mes_nome": "", "previsao_ocorrencias": "Previsto"})
-        fig.update_layout(coloraxis_showscale=False, yaxis_title="")
+        fig.update_layout(coloraxis_showscale=False)
         st.plotly_chart(estilizar_figura(fig, 360), width="stretch")
 
-# ══════════════════════════════════════════════════════════════════════════════
-# PÁGINA SINTÉTICO 6 — SIMULADOR
-# ══════════════════════════════════════════════════════════════════════════════
 elif pagina == "🧪 Simulador":
     header_visual("Simulador Interativo de Cenários", "Inferência em tempo real com o modelo Ridge Log-Target")
 
@@ -881,4 +999,4 @@ elif pagina == "🧪 Simulador":
         st.plotly_chart(estilizar_figura(fig, 330), width="stretch")
 
 st.divider()
-st.caption("SSP-SP (Celulares Subtraídos 2024–Out/2026) · Open-Meteo · SP156")
+st.caption("SSP-SP (Celulares Subtraídos 2024–Out/2026) · Open-Meteo (Ao Vivo) · Google News RSS · SP156")

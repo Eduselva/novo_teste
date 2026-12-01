@@ -1,0 +1,401 @@
+delegacia,faixa_horaria,modal,ocorrencias,furtos,roubos
+01º D.P. SE,Madrugada,A pé / Rua,1164,742,422
+01º D.P. SE,Madrugada,Carro / App,25,13,12
+01º D.P. SE,Madrugada,Comércio / Lazer,12,11,1
+01º D.P. SE,Madrugada,Transporte Público,97,60,37
+01º D.P. SE,Manhã,A pé / Rua,2720,2070,650
+01º D.P. SE,Manhã,Carro / App,322,256,66
+01º D.P. SE,Manhã,Comércio / Lazer,19,19,0
+01º D.P. SE,Manhã,Transporte Público,558,520,38
+01º D.P. SE,Noite,A pé / Rua,3861,2504,1357
+01º D.P. SE,Noite,Carro / App,370,290,80
+01º D.P. SE,Noite,Comércio / Lazer,19,14,5
+01º D.P. SE,Noite,Transporte Público,543,409,134
+01º D.P. SE,Tarde,A pé / Rua,5875,4803,1072
+01º D.P. SE,Tarde,Carro / App,407,335,72
+01º D.P. SE,Tarde,Comércio / Lazer,50,40,10
+01º D.P. SE,Tarde,Transporte Público,660,600,60
+02º D.P. BOM RETIRO,Madrugada,A pé / Rua,320,227,93
+02º D.P. BOM RETIRO,Madrugada,Carro / App,18,13,5
+02º D.P. BOM RETIRO,Madrugada,Comércio / Lazer,7,6,1
+02º D.P. BOM RETIRO,Madrugada,Transporte Público,82,73,9
+02º D.P. BOM RETIRO,Manhã,A pé / Rua,843,721,122
+02º D.P. BOM RETIRO,Manhã,Carro / App,43,39,4
+02º D.P. BOM RETIRO,Manhã,Comércio / Lazer,4,3,1
+02º D.P. BOM RETIRO,Manhã,Transporte Público,534,501,33
+02º D.P. BOM RETIRO,Noite,A pé / Rua,1776,1423,353
+02º D.P. BOM RETIRO,Noite,Carro / App,144,116,28
+02º D.P. BOM RETIRO,Noite,Comércio / Lazer,4,2,2
+02º D.P. BOM RETIRO,Noite,Transporte Público,1457,1382,75
+02º D.P. BOM RETIRO,Tarde,A pé / Rua,1292,1111,181
+02º D.P. BOM RETIRO,Tarde,Carro / App,77,61,16
+02º D.P. BOM RETIRO,Tarde,Comércio / Lazer,6,5,1
+02º D.P. BOM RETIRO,Tarde,Transporte Público,1157,1097,60
+03º D.P. CAMPOS ELISEOS,Madrugada,A pé / Rua,2417,1393,1024
+03º D.P. CAMPOS ELISEOS,Madrugada,Carro / App,30,19,11
+03º D.P. CAMPOS ELISEOS,Madrugada,Comércio / Lazer,41,32,9
+03º D.P. CAMPOS ELISEOS,Madrugada,Transporte Público,139,95,44
+03º D.P. CAMPOS ELISEOS,Manhã,A pé / Rua,2063,1498,565
+03º D.P. CAMPOS ELISEOS,Manhã,Carro / App,52,43,9
+03º D.P. CAMPOS ELISEOS,Manhã,Comércio / Lazer,18,16,2
+03º D.P. CAMPOS ELISEOS,Manhã,Transporte Público,1476,1395,81
+03º D.P. CAMPOS ELISEOS,Noite,A pé / Rua,4411,2835,1576
+03º D.P. CAMPOS ELISEOS,Noite,Carro / App,64,47,17
+03º D.P. CAMPOS ELISEOS,Noite,Comércio / Lazer,51,44,7
+03º D.P. CAMPOS ELISEOS,Noite,Transporte Público,1032,900,132
+03º D.P. CAMPOS ELISEOS,Tarde,A pé / Rua,3054,2390,664
+03º D.P. CAMPOS ELISEOS,Tarde,Carro / App,54,42,12
+03º D.P. CAMPOS ELISEOS,Tarde,Comércio / Lazer,53,47,6
+03º D.P. CAMPOS ELISEOS,Tarde,Transporte Público,783,719,64
+04º D.P. CONSOLAÇÃO,Madrugada,A pé / Rua,4181,3059,1122
+04º D.P. CONSOLAÇÃO,Madrugada,Carro / App,42,26,16
+04º D.P. CONSOLAÇÃO,Madrugada,Comércio / Lazer,101,82,19
+04º D.P. CONSOLAÇÃO,Madrugada,Transporte Público,43,32,11
+04º D.P. CONSOLAÇÃO,Manhã,A pé / Rua,2048,1481,567
+04º D.P. CONSOLAÇÃO,Manhã,Carro / App,66,45,21
+04º D.P. CONSOLAÇÃO,Manhã,Comércio / Lazer,31,24,7
+04º D.P. CONSOLAÇÃO,Manhã,Transporte Público,109,99,10
+04º D.P. CONSOLAÇÃO,Noite,A pé / Rua,4400,3125,1275
+04º D.P. CONSOLAÇÃO,Noite,Carro / App,119,94,25
+04º D.P. CONSOLAÇÃO,Noite,Comércio / Lazer,39,24,15
+04º D.P. CONSOLAÇÃO,Noite,Transporte Público,160,138,22
+04º D.P. CONSOLAÇÃO,Tarde,A pé / Rua,2932,2352,580
+04º D.P. CONSOLAÇÃO,Tarde,Carro / App,63,49,14
+04º D.P. CONSOLAÇÃO,Tarde,Comércio / Lazer,22,16,6
+04º D.P. CONSOLAÇÃO,Tarde,Transporte Público,82,70,12
+05º D.P. ACLIMACAO,Madrugada,A pé / Rua,1645,1171,474
+05º D.P. ACLIMACAO,Madrugada,Carro / App,30,14,16
+05º D.P. ACLIMACAO,Madrugada,Comércio / Lazer,39,30,9
+05º D.P. ACLIMACAO,Madrugada,Transporte Público,16,16,0
+05º D.P. ACLIMACAO,Manhã,A pé / Rua,1513,1155,358
+05º D.P. ACLIMACAO,Manhã,Carro / App,155,116,39
+05º D.P. ACLIMACAO,Manhã,Comércio / Lazer,10,9,1
+05º D.P. ACLIMACAO,Manhã,Transporte Público,85,76,9
+05º D.P. ACLIMACAO,Noite,A pé / Rua,2578,1767,811
+05º D.P. ACLIMACAO,Noite,Carro / App,218,158,60
+05º D.P. ACLIMACAO,Noite,Comércio / Lazer,28,23,5
+05º D.P. ACLIMACAO,Noite,Transporte Público,51,39,12
+05º D.P. ACLIMACAO,Tarde,A pé / Rua,2372,1912,460
+05º D.P. ACLIMACAO,Tarde,Carro / App,137,99,38
+05º D.P. ACLIMACAO,Tarde,Comércio / Lazer,22,21,1
+05º D.P. ACLIMACAO,Tarde,Transporte Público,74,71,3
+07º D.P. LAPA,Madrugada,A pé / Rua,460,263,197
+07º D.P. LAPA,Madrugada,Carro / App,22,3,19
+07º D.P. LAPA,Madrugada,Comércio / Lazer,17,14,3
+07º D.P. LAPA,Madrugada,Transporte Público,40,28,12
+07º D.P. LAPA,Manhã,A pé / Rua,1270,960,310
+07º D.P. LAPA,Manhã,Carro / App,34,22,12
+07º D.P. LAPA,Manhã,Comércio / Lazer,18,18,0
+07º D.P. LAPA,Manhã,Transporte Público,257,237,20
+07º D.P. LAPA,Noite,A pé / Rua,2078,1065,1013
+07º D.P. LAPA,Noite,Carro / App,89,32,57
+07º D.P. LAPA,Noite,Comércio / Lazer,26,14,12
+07º D.P. LAPA,Noite,Transporte Público,224,185,39
+07º D.P. LAPA,Tarde,A pé / Rua,2009,1534,475
+07º D.P. LAPA,Tarde,Carro / App,41,28,13
+07º D.P. LAPA,Tarde,Comércio / Lazer,20,15,5
+07º D.P. LAPA,Tarde,Transporte Público,247,222,25
+08º D.P. BRAS,Madrugada,A pé / Rua,429,226,203
+08º D.P. BRAS,Madrugada,Carro / App,15,11,4
+08º D.P. BRAS,Madrugada,Comércio / Lazer,13,11,2
+08º D.P. BRAS,Madrugada,Transporte Público,68,56,12
+08º D.P. BRAS,Manhã,A pé / Rua,1575,1219,356
+08º D.P. BRAS,Manhã,Carro / App,165,127,38
+08º D.P. BRAS,Manhã,Comércio / Lazer,12,9,3
+08º D.P. BRAS,Manhã,Transporte Público,544,503,41
+08º D.P. BRAS,Noite,A pé / Rua,2324,1622,702
+08º D.P. BRAS,Noite,Carro / App,306,241,65
+08º D.P. BRAS,Noite,Comércio / Lazer,17,14,3
+08º D.P. BRAS,Noite,Transporte Público,446,388,58
+08º D.P. BRAS,Tarde,A pé / Rua,2345,1886,459
+08º D.P. BRAS,Tarde,Carro / App,196,161,35
+08º D.P. BRAS,Tarde,Comércio / Lazer,32,31,1
+08º D.P. BRAS,Tarde,Transporte Público,619,565,54
+09º D.P. - CARANDIRU,Madrugada,A pé / Rua,567,321,246
+09º D.P. - CARANDIRU,Madrugada,Carro / App,21,9,12
+09º D.P. - CARANDIRU,Madrugada,Comércio / Lazer,17,14,3
+09º D.P. - CARANDIRU,Madrugada,Transporte Público,140,112,28
+09º D.P. - CARANDIRU,Manhã,A pé / Rua,1435,1091,344
+09º D.P. - CARANDIRU,Manhã,Carro / App,67,41,26
+09º D.P. - CARANDIRU,Manhã,Comércio / Lazer,16,13,3
+09º D.P. - CARANDIRU,Manhã,Transporte Público,476,412,64
+09º D.P. - CARANDIRU,Noite,A pé / Rua,2739,1851,888
+09º D.P. - CARANDIRU,Noite,Carro / App,105,58,47
+09º D.P. - CARANDIRU,Noite,Comércio / Lazer,43,36,7
+09º D.P. - CARANDIRU,Noite,Transporte Público,577,463,114
+09º D.P. - CARANDIRU,Tarde,A pé / Rua,2151,1730,421
+09º D.P. - CARANDIRU,Tarde,Carro / App,84,60,24
+09º D.P. - CARANDIRU,Tarde,Comércio / Lazer,68,55,13
+09º D.P. - CARANDIRU,Tarde,Transporte Público,417,357,60
+11º D.P. SANTO AMARO,Madrugada,A pé / Rua,666,381,285
+11º D.P. SANTO AMARO,Madrugada,Carro / App,35,2,33
+11º D.P. SANTO AMARO,Madrugada,Comércio / Lazer,22,16,6
+11º D.P. SANTO AMARO,Madrugada,Transporte Público,102,73,29
+11º D.P. SANTO AMARO,Manhã,A pé / Rua,2150,1607,543
+11º D.P. SANTO AMARO,Manhã,Carro / App,58,26,32
+11º D.P. SANTO AMARO,Manhã,Comércio / Lazer,15,12,3
+11º D.P. SANTO AMARO,Manhã,Transporte Público,518,486,32
+11º D.P. SANTO AMARO,Noite,A pé / Rua,2887,1562,1325
+11º D.P. SANTO AMARO,Noite,Carro / App,130,59,71
+11º D.P. SANTO AMARO,Noite,Comércio / Lazer,28,22,6
+11º D.P. SANTO AMARO,Noite,Transporte Público,330,279,51
+11º D.P. SANTO AMARO,Tarde,A pé / Rua,3073,2123,950
+11º D.P. SANTO AMARO,Tarde,Carro / App,79,47,32
+11º D.P. SANTO AMARO,Tarde,Comércio / Lazer,48,45,3
+11º D.P. SANTO AMARO,Tarde,Transporte Público,257,229,28
+12º D.P. PARI,Madrugada,A pé / Rua,1561,1113,448
+12º D.P. PARI,Madrugada,Carro / App,44,23,21
+12º D.P. PARI,Madrugada,Comércio / Lazer,33,30,3
+12º D.P. PARI,Madrugada,Transporte Público,43,32,11
+12º D.P. PARI,Manhã,A pé / Rua,3913,3223,690
+12º D.P. PARI,Manhã,Carro / App,136,104,32
+12º D.P. PARI,Manhã,Comércio / Lazer,50,47,3
+12º D.P. PARI,Manhã,Transporte Público,329,302,27
+12º D.P. PARI,Noite,A pé / Rua,3174,2147,1027
+12º D.P. PARI,Noite,Carro / App,228,159,69
+12º D.P. PARI,Noite,Comércio / Lazer,26,21,5
+12º D.P. PARI,Noite,Transporte Público,282,238,44
+12º D.P. PARI,Tarde,A pé / Rua,4722,3838,884
+12º D.P. PARI,Tarde,Carro / App,185,130,55
+12º D.P. PARI,Tarde,Comércio / Lazer,54,46,8
+12º D.P. PARI,Tarde,Transporte Público,357,333,24
+13º D.P. CASA VERDE,Madrugada,A pé / Rua,916,664,252
+13º D.P. CASA VERDE,Madrugada,Carro / App,37,17,20
+13º D.P. CASA VERDE,Madrugada,Comércio / Lazer,41,31,10
+13º D.P. CASA VERDE,Madrugada,Transporte Público,34,28,6
+13º D.P. CASA VERDE,Manhã,A pé / Rua,1044,758,286
+13º D.P. CASA VERDE,Manhã,Carro / App,26,11,15
+13º D.P. CASA VERDE,Manhã,Comércio / Lazer,15,10,5
+13º D.P. CASA VERDE,Manhã,Transporte Público,103,93,10
+13º D.P. CASA VERDE,Noite,A pé / Rua,2149,1288,861
+13º D.P. CASA VERDE,Noite,Carro / App,134,64,70
+13º D.P. CASA VERDE,Noite,Comércio / Lazer,33,31,2
+13º D.P. CASA VERDE,Noite,Transporte Público,147,114,33
+13º D.P. CASA VERDE,Tarde,A pé / Rua,1626,1295,331
+13º D.P. CASA VERDE,Tarde,Carro / App,61,43,18
+13º D.P. CASA VERDE,Tarde,Comércio / Lazer,25,24,1
+13º D.P. CASA VERDE,Tarde,Transporte Público,108,95,13
+14º D.P. PINHEIROS,Madrugada,A pé / Rua,5715,4176,1539
+14º D.P. PINHEIROS,Madrugada,Carro / App,53,29,24
+14º D.P. PINHEIROS,Madrugada,Comércio / Lazer,124,97,27
+14º D.P. PINHEIROS,Madrugada,Transporte Público,64,55,9
+14º D.P. PINHEIROS,Manhã,A pé / Rua,2778,2113,665
+14º D.P. PINHEIROS,Manhã,Carro / App,66,50,16
+14º D.P. PINHEIROS,Manhã,Comércio / Lazer,25,23,2
+14º D.P. PINHEIROS,Manhã,Transporte Público,892,862,30
+14º D.P. PINHEIROS,Noite,A pé / Rua,6165,3084,3081
+14º D.P. PINHEIROS,Noite,Carro / App,199,107,92
+14º D.P. PINHEIROS,Noite,Comércio / Lazer,71,40,31
+14º D.P. PINHEIROS,Noite,Transporte Público,516,474,42
+14º D.P. PINHEIROS,Tarde,A pé / Rua,3213,2331,882
+14º D.P. PINHEIROS,Tarde,Carro / App,60,36,24
+14º D.P. PINHEIROS,Tarde,Comércio / Lazer,60,49,11
+14º D.P. PINHEIROS,Tarde,Transporte Público,199,180,19
+15º D.P. DR. LUC. H BEIGUELMAN,Madrugada,A pé / Rua,743,532,211
+15º D.P. DR. LUC. H BEIGUELMAN,Madrugada,Carro / App,12,5,7
+15º D.P. DR. LUC. H BEIGUELMAN,Madrugada,Comércio / Lazer,30,22,8
+15º D.P. DR. LUC. H BEIGUELMAN,Madrugada,Transporte Público,6,4,2
+15º D.P. DR. LUC. H BEIGUELMAN,Manhã,A pé / Rua,2142,1796,346
+15º D.P. DR. LUC. H BEIGUELMAN,Manhã,Carro / App,42,28,14
+15º D.P. DR. LUC. H BEIGUELMAN,Manhã,Comércio / Lazer,20,16,4
+15º D.P. DR. LUC. H BEIGUELMAN,Manhã,Transporte Público,234,226,8
+15º D.P. DR. LUC. H BEIGUELMAN,Noite,A pé / Rua,3309,2010,1299
+15º D.P. DR. LUC. H BEIGUELMAN,Noite,Carro / App,98,46,52
+15º D.P. DR. LUC. H BEIGUELMAN,Noite,Comércio / Lazer,36,29,7
+15º D.P. DR. LUC. H BEIGUELMAN,Noite,Transporte Público,81,67,14
+15º D.P. DR. LUC. H BEIGUELMAN,Tarde,A pé / Rua,2099,1656,443
+15º D.P. DR. LUC. H BEIGUELMAN,Tarde,Carro / App,58,38,20
+15º D.P. DR. LUC. H BEIGUELMAN,Tarde,Comércio / Lazer,28,25,3
+15º D.P. DR. LUC. H BEIGUELMAN,Tarde,Transporte Público,67,62,5
+16º D.P. VILA CLEMENTINO,Madrugada,A pé / Rua,362,162,200
+16º D.P. VILA CLEMENTINO,Madrugada,Carro / App,23,8,15
+16º D.P. VILA CLEMENTINO,Madrugada,Comércio / Lazer,9,8,1
+16º D.P. VILA CLEMENTINO,Madrugada,Transporte Público,11,10,1
+16º D.P. VILA CLEMENTINO,Manhã,A pé / Rua,1489,926,563
+16º D.P. VILA CLEMENTINO,Manhã,Carro / App,56,29,27
+16º D.P. VILA CLEMENTINO,Manhã,Comércio / Lazer,12,10,2
+16º D.P. VILA CLEMENTINO,Manhã,Transporte Público,245,233,12
+16º D.P. VILA CLEMENTINO,Noite,A pé / Rua,1875,868,1007
+16º D.P. VILA CLEMENTINO,Noite,Carro / App,201,96,105
+16º D.P. VILA CLEMENTINO,Noite,Comércio / Lazer,29,19,10
+16º D.P. VILA CLEMENTINO,Noite,Transporte Público,82,68,14
+16º D.P. VILA CLEMENTINO,Tarde,A pé / Rua,1730,1021,709
+16º D.P. VILA CLEMENTINO,Tarde,Carro / App,75,35,40
+16º D.P. VILA CLEMENTINO,Tarde,Comércio / Lazer,37,30,7
+16º D.P. VILA CLEMENTINO,Tarde,Transporte Público,105,85,20
+17º D.P. DOUTOR ALDO GALIANO,Madrugada,A pé / Rua,264,112,152
+17º D.P. DOUTOR ALDO GALIANO,Madrugada,Carro / App,34,7,27
+17º D.P. DOUTOR ALDO GALIANO,Madrugada,Comércio / Lazer,3,3,0
+17º D.P. DOUTOR ALDO GALIANO,Madrugada,Transporte Público,24,19,5
+17º D.P. DOUTOR ALDO GALIANO,Manhã,A pé / Rua,1028,630,398
+17º D.P. DOUTOR ALDO GALIANO,Manhã,Carro / App,186,109,77
+17º D.P. DOUTOR ALDO GALIANO,Manhã,Comércio / Lazer,7,4,3
+17º D.P. DOUTOR ALDO GALIANO,Manhã,Transporte Público,185,170,15
+17º D.P. DOUTOR ALDO GALIANO,Noite,A pé / Rua,1818,960,858
+17º D.P. DOUTOR ALDO GALIANO,Noite,Carro / App,272,147,125
+17º D.P. DOUTOR ALDO GALIANO,Noite,Comércio / Lazer,10,7,3
+17º D.P. DOUTOR ALDO GALIANO,Noite,Transporte Público,142,115,27
+17º D.P. DOUTOR ALDO GALIANO,Tarde,A pé / Rua,1302,931,371
+17º D.P. DOUTOR ALDO GALIANO,Tarde,Carro / App,178,117,61
+17º D.P. DOUTOR ALDO GALIANO,Tarde,Comércio / Lazer,32,26,6
+17º D.P. DOUTOR ALDO GALIANO,Tarde,Transporte Público,75,70,5
+23º D.P. PERDIZES,Madrugada,A pé / Rua,1824,1342,482
+23º D.P. PERDIZES,Madrugada,Carro / App,51,24,27
+23º D.P. PERDIZES,Madrugada,Comércio / Lazer,50,41,9
+23º D.P. PERDIZES,Madrugada,Transporte Público,221,184,37
+23º D.P. PERDIZES,Manhã,A pé / Rua,2849,2247,602
+23º D.P. PERDIZES,Manhã,Carro / App,62,47,15
+23º D.P. PERDIZES,Manhã,Comércio / Lazer,22,19,3
+23º D.P. PERDIZES,Manhã,Transporte Público,1670,1570,100
+23º D.P. PERDIZES,Noite,A pé / Rua,5908,4224,1684
+23º D.P. PERDIZES,Noite,Carro / App,233,145,88
+23º D.P. PERDIZES,Noite,Comércio / Lazer,77,62,15
+23º D.P. PERDIZES,Noite,Transporte Público,1188,960,228
+23º D.P. PERDIZES,Tarde,A pé / Rua,3650,2794,856
+23º D.P. PERDIZES,Tarde,Carro / App,118,72,46
+23º D.P. PERDIZES,Tarde,Comércio / Lazer,48,41,7
+23º D.P. PERDIZES,Tarde,Transporte Público,966,862,104
+30º D.P. TATUAPE,Madrugada,A pé / Rua,343,167,176
+30º D.P. TATUAPE,Madrugada,Carro / App,20,4,16
+30º D.P. TATUAPE,Madrugada,Comércio / Lazer,15,13,2
+30º D.P. TATUAPE,Madrugada,Transporte Público,49,27,22
+30º D.P. TATUAPE,Manhã,A pé / Rua,1142,832,310
+30º D.P. TATUAPE,Manhã,Carro / App,31,19,12
+30º D.P. TATUAPE,Manhã,Comércio / Lazer,16,13,3
+30º D.P. TATUAPE,Manhã,Transporte Público,300,271,29
+30º D.P. TATUAPE,Noite,A pé / Rua,1488,904,584
+30º D.P. TATUAPE,Noite,Carro / App,124,61,63
+30º D.P. TATUAPE,Noite,Comércio / Lazer,58,44,14
+30º D.P. TATUAPE,Noite,Transporte Público,330,223,107
+30º D.P. TATUAPE,Tarde,A pé / Rua,1442,1063,379
+30º D.P. TATUAPE,Tarde,Carro / App,69,37,32
+30º D.P. TATUAPE,Tarde,Comércio / Lazer,52,47,5
+30º D.P. TATUAPE,Tarde,Transporte Público,221,195,26
+34º D.P. MORUMBI,Madrugada,A pé / Rua,611,415,196
+34º D.P. MORUMBI,Madrugada,Carro / App,27,1,26
+34º D.P. MORUMBI,Madrugada,Comércio / Lazer,22,19,3
+34º D.P. MORUMBI,Madrugada,Transporte Público,30,29,1
+34º D.P. MORUMBI,Manhã,A pé / Rua,991,672,319
+34º D.P. MORUMBI,Manhã,Carro / App,51,22,29
+34º D.P. MORUMBI,Manhã,Comércio / Lazer,5,4,1
+34º D.P. MORUMBI,Manhã,Transporte Público,89,86,3
+34º D.P. MORUMBI,Noite,A pé / Rua,2827,1955,872
+34º D.P. MORUMBI,Noite,Carro / App,116,40,76
+34º D.P. MORUMBI,Noite,Comércio / Lazer,54,43,11
+34º D.P. MORUMBI,Noite,Transporte Público,100,94,6
+34º D.P. MORUMBI,Tarde,A pé / Rua,1192,687,505
+34º D.P. MORUMBI,Tarde,Carro / App,57,25,32
+34º D.P. MORUMBI,Tarde,Comércio / Lazer,32,17,15
+34º D.P. MORUMBI,Tarde,Transporte Público,30,28,2
+36º D.P. VILA MARIANA,Madrugada,A pé / Rua,282,205,77
+36º D.P. VILA MARIANA,Madrugada,Carro / App,4,1,3
+36º D.P. VILA MARIANA,Madrugada,Comércio / Lazer,14,13,1
+36º D.P. VILA MARIANA,Madrugada,Transporte Público,36,32,4
+36º D.P. VILA MARIANA,Manhã,A pé / Rua,1289,990,299
+36º D.P. VILA MARIANA,Manhã,Carro / App,35,25,10
+36º D.P. VILA MARIANA,Manhã,Comércio / Lazer,21,18,3
+36º D.P. VILA MARIANA,Manhã,Transporte Público,571,535,36
+36º D.P. VILA MARIANA,Noite,A pé / Rua,2024,1293,731
+36º D.P. VILA MARIANA,Noite,Carro / App,127,77,50
+36º D.P. VILA MARIANA,Noite,Comércio / Lazer,62,54,8
+36º D.P. VILA MARIANA,Noite,Transporte Público,263,215,48
+36º D.P. VILA MARIANA,Tarde,A pé / Rua,2850,2384,466
+36º D.P. VILA MARIANA,Tarde,Carro / App,49,33,16
+36º D.P. VILA MARIANA,Tarde,Comércio / Lazer,113,106,7
+36º D.P. VILA MARIANA,Tarde,Transporte Público,219,184,35
+37º D.P. CAMPO LIMPO,Madrugada,A pé / Rua,1465,256,1209
+37º D.P. CAMPO LIMPO,Madrugada,Carro / App,128,10,118
+37º D.P. CAMPO LIMPO,Madrugada,Comércio / Lazer,19,12,7
+37º D.P. CAMPO LIMPO,Madrugada,Transporte Público,60,44,16
+37º D.P. CAMPO LIMPO,Manhã,A pé / Rua,1670,694,976
+37º D.P. CAMPO LIMPO,Manhã,Carro / App,61,12,49
+37º D.P. CAMPO LIMPO,Manhã,Comércio / Lazer,5,2,3
+37º D.P. CAMPO LIMPO,Manhã,Transporte Público,551,514,37
+37º D.P. CAMPO LIMPO,Noite,A pé / Rua,3020,954,2066
+37º D.P. CAMPO LIMPO,Noite,Carro / App,181,12,169
+37º D.P. CAMPO LIMPO,Noite,Comércio / Lazer,27,18,9
+37º D.P. CAMPO LIMPO,Noite,Transporte Público,278,235,43
+37º D.P. CAMPO LIMPO,Tarde,A pé / Rua,1580,554,1026
+37º D.P. CAMPO LIMPO,Tarde,Carro / App,74,13,61
+37º D.P. CAMPO LIMPO,Tarde,Comércio / Lazer,17,9,8
+37º D.P. CAMPO LIMPO,Tarde,Transporte Público,135,119,16
+47º D.P. CAPAO REDONDO,Madrugada,A pé / Rua,1851,234,1617
+47º D.P. CAPAO REDONDO,Madrugada,Carro / App,101,4,97
+47º D.P. CAPAO REDONDO,Madrugada,Comércio / Lazer,9,6,3
+47º D.P. CAPAO REDONDO,Madrugada,Transporte Público,12,9,3
+47º D.P. CAPAO REDONDO,Manhã,A pé / Rua,1545,479,1066
+47º D.P. CAPAO REDONDO,Manhã,Carro / App,84,4,80
+47º D.P. CAPAO REDONDO,Manhã,Comércio / Lazer,15,9,6
+47º D.P. CAPAO REDONDO,Manhã,Transporte Público,36,29,7
+47º D.P. CAPAO REDONDO,Noite,A pé / Rua,3160,520,2640
+47º D.P. CAPAO REDONDO,Noite,Carro / App,162,9,153
+47º D.P. CAPAO REDONDO,Noite,Comércio / Lazer,13,6,7
+47º D.P. CAPAO REDONDO,Noite,Transporte Público,37,29,8
+47º D.P. CAPAO REDONDO,Tarde,A pé / Rua,1539,405,1134
+47º D.P. CAPAO REDONDO,Tarde,Carro / App,62,6,56
+47º D.P. CAPAO REDONDO,Tarde,Comércio / Lazer,23,11,12
+47º D.P. CAPAO REDONDO,Tarde,Transporte Público,15,14,1
+77º D.P. SANTA CECILIA,Madrugada,A pé / Rua,1411,877,534
+77º D.P. SANTA CECILIA,Madrugada,Carro / App,18,9,9
+77º D.P. SANTA CECILIA,Madrugada,Comércio / Lazer,20,16,4
+77º D.P. SANTA CECILIA,Madrugada,Transporte Público,37,23,14
+77º D.P. SANTA CECILIA,Manhã,A pé / Rua,1350,997,353
+77º D.P. SANTA CECILIA,Manhã,Carro / App,34,26,8
+77º D.P. SANTA CECILIA,Manhã,Comércio / Lazer,17,15,2
+77º D.P. SANTA CECILIA,Manhã,Transporte Público,93,86,7
+77º D.P. SANTA CECILIA,Noite,A pé / Rua,3003,2084,919
+77º D.P. SANTA CECILIA,Noite,Carro / App,58,46,12
+77º D.P. SANTA CECILIA,Noite,Comércio / Lazer,39,33,6
+77º D.P. SANTA CECILIA,Noite,Transporte Público,103,67,36
+77º D.P. SANTA CECILIA,Tarde,A pé / Rua,2042,1653,389
+77º D.P. SANTA CECILIA,Tarde,Carro / App,39,29,10
+77º D.P. SANTA CECILIA,Tarde,Comércio / Lazer,25,19,6
+77º D.P. SANTA CECILIA,Tarde,Transporte Público,85,74,11
+78º D.P. JARDINS,Madrugada,A pé / Rua,1065,826,239
+78º D.P. JARDINS,Madrugada,Carro / App,23,17,6
+78º D.P. JARDINS,Madrugada,Comércio / Lazer,22,21,1
+78º D.P. JARDINS,Madrugada,Transporte Público,62,56,6
+78º D.P. JARDINS,Manhã,A pé / Rua,2339,1941,398
+78º D.P. JARDINS,Manhã,Carro / App,42,34,8
+78º D.P. JARDINS,Manhã,Comércio / Lazer,20,18,2
+78º D.P. JARDINS,Manhã,Transporte Público,688,660,28
+78º D.P. JARDINS,Noite,A pé / Rua,4753,3729,1024
+78º D.P. JARDINS,Noite,Carro / App,111,84,27
+78º D.P. JARDINS,Noite,Comércio / Lazer,40,34,6
+78º D.P. JARDINS,Noite,Transporte Público,630,598,32
+78º D.P. JARDINS,Tarde,A pé / Rua,4673,4016,657
+78º D.P. JARDINS,Tarde,Carro / App,74,56,18
+78º D.P. JARDINS,Tarde,Comércio / Lazer,41,36,5
+78º D.P. JARDINS,Tarde,Transporte Público,287,249,38
+92º D.P. PQ. SANTO ANTONIO,Madrugada,A pé / Rua,1034,214,820
+92º D.P. PQ. SANTO ANTONIO,Madrugada,Carro / App,30,5,25
+92º D.P. PQ. SANTO ANTONIO,Madrugada,Comércio / Lazer,15,11,4
+92º D.P. PQ. SANTO ANTONIO,Madrugada,Transporte Público,77,68,9
+92º D.P. PQ. SANTO ANTONIO,Manhã,A pé / Rua,1553,801,752
+92º D.P. PQ. SANTO ANTONIO,Manhã,Carro / App,30,6,24
+92º D.P. PQ. SANTO ANTONIO,Manhã,Comércio / Lazer,13,7,6
+92º D.P. PQ. SANTO ANTONIO,Manhã,Transporte Público,521,491,30
+92º D.P. PQ. SANTO ANTONIO,Noite,A pé / Rua,2106,530,1576
+92º D.P. PQ. SANTO ANTONIO,Noite,Carro / App,120,13,107
+92º D.P. PQ. SANTO ANTONIO,Noite,Comércio / Lazer,16,11,5
+92º D.P. PQ. SANTO ANTONIO,Noite,Transporte Público,200,177,23
+92º D.P. PQ. SANTO ANTONIO,Tarde,A pé / Rua,1341,530,811
+92º D.P. PQ. SANTO ANTONIO,Tarde,Carro / App,47,6,41
+92º D.P. PQ. SANTO ANTONIO,Tarde,Comércio / Lazer,12,8,4
+92º D.P. PQ. SANTO ANTONIO,Tarde,Transporte Público,133,115,18
+96º D.P. MONÇÕES,Madrugada,A pé / Rua,427,284,143
+96º D.P. MONÇÕES,Madrugada,Carro / App,17,1,16
+96º D.P. MONÇÕES,Madrugada,Comércio / Lazer,17,14,3
+96º D.P. MONÇÕES,Madrugada,Transporte Público,21,18,3
+96º D.P. MONÇÕES,Manhã,A pé / Rua,2071,1516,555
+96º D.P. MONÇÕES,Manhã,Carro / App,45,26,19
+96º D.P. MONÇÕES,Manhã,Comércio / Lazer,16,13,3
+96º D.P. MONÇÕES,Manhã,Transporte Público,439,404,35
+96º D.P. MONÇÕES,Noite,A pé / Rua,2809,1489,1320
+96º D.P. MONÇÕES,Noite,Carro / App,106,51,55
+96º D.P. MONÇÕES,Noite,Comércio / Lazer,19,15,4
+96º D.P. MONÇÕES,Noite,Transporte Público,312,286,26
+96º D.P. MONÇÕES,Tarde,A pé / Rua,2085,1365,720
+96º D.P. MONÇÕES,Tarde,Carro / App,61,30,31
+96º D.P. MONÇÕES,Tarde,Comércio / Lazer,23,19,4
+96º D.P. MONÇÕES,Tarde,Transporte Público,138,125,13

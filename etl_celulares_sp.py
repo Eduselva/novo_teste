@@ -16,6 +16,8 @@ DATA_DIR = BASE_DIR / "data"
 
 PANEL_PATH = DATA_DIR / "celulares_sp_real_painel.csv"
 PERFIS_PATH = DATA_DIR / "celulares_sp_perfis.csv"
+MODAIS_PATH = DATA_DIR / "celulares_sp_modais.csv"
+HOTSPOTS_PATH = DATA_DIR / "celulares_sp_hotspots_micro.csv"
 
 DATE_START = pd.Timestamp("2024-01-01")
 DATE_END = pd.Timestamp("2026-10-31")
@@ -357,6 +359,63 @@ def main() -> None:
     )
     perfis.to_csv(PERFIS_PATH, index=False)
     print(f"Perfis salvos: {PERFIS_PATH} ({len(perfis):,} linhas)", flush=True)
+
+    # Perfil real por Modal de Transporte (DP x faixa_horaria x modal)
+    conduta = df_top["DESCR_CONDUTA"].fillna("")
+    local = df_top["DESCR_TIPOLOCAL"].fillna("")
+    df_top["modal"] = np.select(
+        [
+            (local == "Terminal/Estação") | (conduta == "Interior Transporte Coletivo"),
+            conduta.isin(["Interior de Veículo", "Veículo", "Aplicativo de Mobilidade Urbana"])
+            | local.isin(["Estacionamento/Garagem", "Rodovia/Estrada"]),
+            local.isin(["Comércio e Serviços", "Restaurante e Afins", "Lazer e Recreação", "Shopping Center"]),
+        ],
+        [
+            "Transporte Público",
+            "Carro / App",
+            "Comércio / Lazer",
+        ],
+        default="A pé / Rua",
+    )
+
+    modais = (
+        df_top.groupby(["NOME_DELEGACIA_CIRC", "faixa_horaria", "modal"])
+        .agg(
+            ocorrencias=("NUM_BO", "count"),
+            furtos=("tipo_crime", lambda s: int((s == "Furto").sum())),
+            roubos=("tipo_crime", lambda s: int((s == "Roubo").sum())),
+        )
+        .reset_index()
+        .rename(columns={"NOME_DELEGACIA_CIRC": "delegacia"})
+    )
+    modais.to_csv(MODAIS_PATH, index=False)
+    print(f"Modais salvos: {MODAIS_PATH} ({len(modais):,} linhas)", flush=True)
+
+    # Micro-hotspots anonimizados (~500m grid 0.005 graus) para o mapa estilo Waze
+    geo_ok = df_top.dropna(subset=["LATITUDE", "LONGITUDE"]).copy()
+    geo_ok["grid_lat"] = (geo_ok["LATITUDE"] / 0.005).round() * 0.005
+    geo_ok["grid_lon"] = (geo_ok["LONGITUDE"] / 0.005).round() * 0.005
+    geo_ok["eh_noturno"] = (geo_ok["turno"] == "Noturno").astype(int)
+
+    hotspots = (
+        geo_ok.groupby(["NOME_DELEGACIA_CIRC", "grid_lat", "grid_lon"])
+        .agg(
+            total_ocorrencias=("NUM_BO", "count"),
+            furtos=("tipo_crime", lambda s: int((s == "Furto").sum())),
+            roubos=("tipo_crime", lambda s: int((s == "Roubo").sum())),
+            pct_noturno=("eh_noturno", "mean"),
+            faixa_pico=("faixa_horaria", lambda s: s.mode().iloc[0] if not s.mode().empty else "Noite"),
+            modal_pico=("modal", lambda s: s.mode().iloc[0] if not s.mode().empty else "A pé / Rua"),
+        )
+        .reset_index()
+        .rename(columns={"NOME_DELEGACIA_CIRC": "delegacia", "grid_lat": "lat", "grid_lon": "lon"})
+    )
+    hotspots = hotspots[hotspots["total_ocorrencias"] >= 35].copy()
+    hotspots["lat"] = hotspots["lat"].round(4)
+    hotspots["lon"] = hotspots["lon"].round(4)
+    hotspots["pct_noturno"] = hotspots["pct_noturno"].round(3)
+    hotspots.to_csv(HOTSPOTS_PATH, index=False)
+    print(f"Micro-hotspots salvos: {HOTSPOTS_PATH} ({len(hotspots):,} células ~500m)", flush=True)
 
 
 if __name__ == "__main__":
